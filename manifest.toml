@@ -74,8 +74,8 @@ ram.runtime = "100M"
 
     autoupdate.strategy = "latest_github_release"
     [resources.sources.main.autoupdate.asset]
-    amd64 = "anubis-.*-linux-amd64.tar.gz"
-    arm64 = "anubis-.*-linux-arm64.tar.gz"
+    amd64 = "^anubis-.*-linux-amd64\\.tar\\.gz$"
+    arm64 = "^anubis-.*-linux-arm64\\.tar\\.gz$"
 
     [resources.system_user]
 

@@ -1,10 +1,8 @@
-# Administering Anubis
-
 Single instance only (`multi_instance = false`): the package manages
 machine-global resources (per-domain nginx fragments, a shared client-IP map)
 and fixed loopback ports (8923/8924/9090).
 
-## Web GUI
+### Web GUI
 
 Open the Anubis tile in the YunoHost portal (or https://your-domain/ if
 installed at root) as an admin: tick the domains to protect, set the
@@ -20,7 +18,7 @@ To change difficulty without the GUI:
     sudo yunohost app config get anubis
     sudo yunohost app config set anubis -a "difficulty=5"
 
-## How it works
+### How it works
 
 ```
  browser ──HTTPS──> nginx vhost (per protected domain)
@@ -62,7 +60,7 @@ Key points:
   underscore header names. The webui unit deliberately has no
   NoNewPrivileges/seccomp sandbox options so its sudo helper call works.
 
-## CLI
+### CLI
 
     sudo anubis-ynh-apply status      # current state as JSON
     sudo anubis-ynh-apply render      # re-render fragments + reload nginx

@@ -4,37 +4,27 @@ It shall NOT be edited by hand.
 -->
 
 <h1>
-  <img src="logos/anubis.png" width="32px" alt="Logo of Anubis bot shield">
+  <img src="https://raw.githubusercontent.com/quartztester/anubis_ynh/master/logos/anubis.png" width="32px" alt="Logo of Anubis">
   Anubis, packaged for YunoHost
 </h1>
 
 Proof-of-work bot shield for your domains, with domain-selection GUI
 
 [![🌐 Official app website](https://img.shields.io/badge/Official_app_website-darkgreen?style=for-the-badge)](https://anubis.techaro.lol/)
-![Version: 1.28.2~ynh1](https://img.shields.io/badge/Version-1.28.2~ynh1-128a0b?style=for-the-badge)
+![Version: 1.28.2~ynh2](https://img.shields.io/badge/Version-1.28.2~ynh2-128a0b?style=for-the-badge)
+
+<div align="center">
+<a href="https://apps.yunohost.org/app/anubis"><img height="100px" src="https://github.com/YunoHost/yunohost-artwork/raw/refs/heads/main/badges/neopossum-badges/badge_more_info_on_the_appstore.svg"/></a>
+<a href="https://github.com/quartztester/anubis_ynh/issues"><img height="100px" src="https://github.com/YunoHost/yunohost-artwork/raw/refs/heads/main/badges/neopossum-badges/badge_report_an_issue.svg"/></a>
+</div>
 
 
 ## Screenshots
-
-![anubis gui domains](./doc/screenshots/gui-domains.png)
+![Screenshot of Anubis](./doc/screenshots/gui-domains.png)
 
 ## 📦 Developer info
 
-
 🛠️ Upstream Anubis repository: <https://github.com/TecharoHQ/anubis>
-
-
-The `testing` branch can be tested using:
-```
-# fresh install:
-
-# upgrade an existing install:
-```
-
-You can also switch to the testing branch to update from testing by default (as same as for APT when you chose to use a testing repos) with this command:
-```bash
-sudo yunohost app setting anubis upgrade_channel -v testing
-```
 
 ### 📚 App packaging documentation
 
