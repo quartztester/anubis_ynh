@@ -132,7 +132,7 @@ YunoHost portal, ACME and this page are never challenged.</p>
       <button class="rm" title="Remove this pack" onclick="rmRule(this)">&#215;</button>
     </div>
     {% else %}
-    <div class="rule" data-kind="rule">
+    <div class="rule" data-kind="rule" data-rule='{{ r.bot | tojson }}'>
       <span class="act a-{{ r.action }}">{{ r.action }}</span>
       <span class="grow"><b>{{ r.name }}</b><br><span class="note">{{ r.summary }}</span></span>
       <button class="rm" title="Remove this rule" onclick="rmRule(this)">&#215;</button>
@@ -260,11 +260,16 @@ function collectRules() {
   const out = [];
   document.querySelectorAll('#rules .rule').forEach(el => {
     if (el.dataset.kind === 'pack') out.push({kind: 'pack', import: el.dataset.import});
-    else out.push({
-      kind: 'rule', name: el.dataset.name, action: el.dataset.action,
-      matcher_type: el.dataset.mtype, matcher_value: el.dataset.mval,
-      weight_adjust: el.dataset.wadj
-    });
+    else {
+      let bot = null;
+      try { bot = JSON.parse(el.dataset.rule || 'null'); } catch (e) { bot = null; }
+      if (bot) out.push({kind: 'rule', bot});
+      else out.push({
+        kind: 'rule', name: el.dataset.name, action: el.dataset.action,
+        matcher_type: el.dataset.mtype, matcher_value: el.dataset.mval,
+        weight_adjust: el.dataset.wadj
+      });
+    }
   });
   document.querySelectorAll('#packs input:checked').forEach(cb => {
     if (!out.some(r => r.kind === 'pack' && r.import === cb.value))
@@ -320,10 +325,14 @@ function addRule() {
   if (!name) { alert('Give the rule a name, e.g. deny-gptbot'); return; }
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) { alert('Rule names: lower-case letters, numbers and dashes only.'); return; }
   if (!mval) { alert('Fill in what the rule should match.'); return; }
+  const bot = {name: name, action: action};
+  if (mtype === 'remote_addresses') bot.remote_addresses = mval.split(',').map(s => s.trim()).filter(Boolean);
+  else bot[mtype] = mval;
+  if (action === 'WEIGH') bot.weight = {adjust: parseInt(wadj, 10) || 10};
   const div = document.createElement('div');
   div.className = 'rule';
-  div.dataset.kind = 'rule'; div.dataset.name = name; div.dataset.action = action;
-  div.dataset.mtype = mtype; div.dataset.mval = mval; div.dataset.wadj = wadj;
+  div.dataset.kind = 'rule';
+  div.dataset.rule = JSON.stringify(bot);
   const actLabel = {DENY: 'Block', CHALLENGE: 'Challenge', ALLOW: 'Allow', WEIGH: 'Weigh'}[action];
   const matLabel = {user_agent_regex: 'browser identity', path_regex: 'URL', headers_regex: 'headers', remote_addresses: 'IP address'}[mtype];
   div.innerHTML = '<span class="act a-' + action + '">' + action + '</span>' +
