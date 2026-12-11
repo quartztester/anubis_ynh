@@ -161,9 +161,11 @@ def rules_view():
                           "label": _pack_label(imp),
                           "summary": _pack_effect(imp)})
         else:
+            # keep the raw rule: geoip/asns/weight/challenge fields cannot be
+            # rebuilt from the simple form, so save must round-trip this dict.
             rules.append({"kind": "rule", "name": bot.get("name", ""),
                           "action": bot.get("action", ""),
-                          "summary": _rule_summary(bot)})
+                          "summary": _rule_summary(bot), "bot": bot})
     return {"rules": rules, "packs": RULE_PACKS,
             "matchers": MATCHER_TYPES, "actions":
             ["ALLOW", "DENY", "CHALLENGE", "WEIGH"]}, None
@@ -187,6 +189,17 @@ def build_policy(doc, rules_payload):
                 raise ValueError("rule pack '" + _pack_label(imp) + "' is added twice")
             seen.add(imp)
             bots.append({"import": imp})
+            continue
+        if isinstance(r.get("bot"), dict):
+            # saved from the GUI: the rule is sent back exactly as it was read
+            bot = r["bot"]
+            name = str(bot.get("name", "")).strip()
+            if not name:
+                raise ValueError("every custom rule needs a name")
+            if name in seen:
+                raise ValueError("duplicate rule name '" + name + "'")
+            seen.add(name)
+            bots.append(bot)
             continue
         name = str(r.get("name", "")).strip()
         action = str(r.get("action", "")).strip().upper()
