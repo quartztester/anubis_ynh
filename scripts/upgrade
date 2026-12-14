@@ -56,6 +56,8 @@ ynh_config_add_nginx
 ynh_config_add_systemd --service="$app" --template="systemd.service"
 ynh_config_add_systemd --service="$app-webui" --template="systemd-webui.service"
 
+_anubis_fail2ban
+
 if [[ ! -f "$SUDOERS_FILE" ]]; then
 	cat > "$SUDOERS_FILE" <<EOF
 $app ALL=(root) NOPASSWD: $APPLY_BIN status

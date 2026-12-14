@@ -18,6 +18,50 @@ To change difficulty without the GUI:
     sudo yunohost app config get anubis
     sudo yunohost app config set anubis -a "difficulty=5"
 
+### Compatibility with apps and clients
+
+Anubis challenges **page loads only**: GET or HEAD requests whose
+`Accept` asks for HTML, and whose `Sec-Fetch-Dest` (when the browser
+sends it) is `document`. Every other request gets no challenge: images,
+CSS, JS, fonts, feeds, JSON, WebDAV and git methods, API clients,
+calendar clients, and the image proxies that mail clients use. Those
+requests still go through Anubis, so the bot deny lists keep blocking
+known scrapers.
+
+Trade-off: a client that asks for a page without an HTML `Accept` header
+and without a browser identity is not challenged. Anubis already allows
+that class of client by default.
+
+The trade-off can be narrowed per path or per domain. `gate.lua` sends
+the served URL as `X-Original-URI` and the check request carries `Host`,
+so `path_regex` and CEL `expression` rules see the real URL. Add rules
+in the GUI: the simple editor covers `path_regex`, `user_agent_regex`,
+`headers_regex` and IP ranges; the YAML view adds `expression`.
+
+Examples, action **ALLOW**:
+
+    path_regex: '^/wp-content/uploads/'
+    path_regex: '\.ics$'
+    path_regex: '\.git/info/refs$'                   # git over HTTP
+    expression: 'host == "cloud.example.com" && path.startsWith("/remote.php/dav/")'
+
+`X-Original-URI` also makes the path rules of the shipped policy packs
+(`robots.txt`, `favicon.ico`, `/.well-known/`, `sitemap.xml`) effective;
+they never matched before.
+
+An upgrade keeps your policy file as it is. **Restore defaults** in the
+GUI puts back the policy this package ships.
+
+### Fail2ban
+
+The package ships a fail2ban jail `[anubis]`: 5 explicit denies from one
+IP in 10 minutes ban it for one hour. Only `DENY` rules feed it. A
+challenge never does. Anubis writes to the journal, so the filter matches
+`SYSLOG_IDENTIFIER=anubis` and `"msg":"explicit deny"`.
+
+    sudo fail2ban-client status anubis
+    sudo fail2ban-client set anubis unbanip 203.0.113.9
+
 ### How it works
 
 ```

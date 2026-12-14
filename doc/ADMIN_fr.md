@@ -18,6 +18,51 @@ Pour changer la difficulté sans l'interface :
     sudo yunohost app config get anubis
     sudo yunohost app config set anubis -a "difficulty=5"
 
+### Compatibilité avec les applications et les clients
+
+Anubis ne défile que les **chargements de page** : requêtes GET ou HEAD
+dont l'en-tête `Accept` demande du HTML, et dont `Sec-Fetch-Dest` (si le
+navigateur l'envoie) vaut `document`. Toutes les autres requêtes passent
+sans défi : images, CSS, JS, polices, flux, JSON, méthodes WebDAV et git,
+clients d'API, clients de calendrier, et les mandataires d'images des
+logiciels de messagerie. Ces requêtes passent quand même par Anubis, donc
+les listes de blocage de robots continuent de fonctionner.
+
+Compromis : un client qui demande une page sans en-tête `Accept` HTML et
+sans identité de navigateur n'est pas défié. Anubis autorise déjà cette
+classe de clients par défaut.
+
+Ce compromis se restreint par chemin ou par domaine. `gate.lua` envoie
+l'URL servie dans `X-Original-URI` et la requête de contrôle porte
+`Host` : les règles `path_regex` et les `expression` CEL voient donc la
+vraie URL. Ajoutez les règles dans l'interface : l'éditeur simple couvre
+`path_regex`, `user_agent_regex`, `headers_regex` et les plages IP ; la
+vue YAML ajoute `expression`.
+
+Exemples, action **ALLOW** :
+
+    path_regex: '^/wp-content/uploads/'
+    path_regex: '\.ics$'
+    path_regex: '\.git/info/refs$'                   # git via HTTP
+    expression: 'host == "cloud.example.com" && path.startsWith("/remote.php/dav/")'
+
+`X-Original-URI` rend aussi effectives les règles de chemin des paquets
+fournis (`robots.txt`, `favicon.ico`, `/.well-known/`, `sitemap.xml`) :
+elles ne correspondaient jamais auparavant.
+
+Une mise à jour conserve votre fichier de politique tel quel.
+**Restaurer les valeurs par défaut** remet celle fournie par le paquet.
+
+### Fail2ban
+
+Le paquet fournit une prison fail2ban `[anubis]` : 5 refus explicites
+d'une même IP en 10 minutes la bannissent une heure. Seules les règles
+`DENY` l'alimentent, jamais un défi. Anubis écrit dans le journal, donc le
+filtre cherche `SYSLOG_IDENTIFIER=anubis` et `"msg":"explicit deny"`.
+
+    sudo fail2ban-client status anubis
+    sudo fail2ban-client set anubis unbanip 203.0.113.9
+
 ### Fonctionnement
 
 ```
