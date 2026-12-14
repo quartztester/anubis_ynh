@@ -122,7 +122,9 @@ def _rule_summary(bot):
     if "path_regex" in bot:
         parts.append("URL matches " + str(bot["path_regex"])[:40])
     if "headers_regex" in bot:
-        parts.append("headers match " + str(bot["headers_regex"])[:40])
+        h = bot.get("headers_regex") or {}
+        shown = ", ".join(f"{k}: {v}" for k, v in list(h.items())[:2])
+        parts.append("header " + shown[:50])
     if "remote_addresses" in bot:
         parts.append("visitor IP in " + ", ".join(map(str, bot["remote_addresses"][:4]))[:44])
     if "geoip" in bot:
@@ -215,8 +217,22 @@ def build_policy(doc, rules_payload):
         if not mtype or not mval:
             raise ValueError(f"rule '{name}': choose what it should match")
         bot = {"name": name, "action": action}
-        if mtype in ("user_agent_regex", "path_regex", "headers_regex"):
+        if mtype in ("user_agent_regex", "path_regex"):
             bot[mtype] = mval
+        elif mtype == "headers_regex":
+            # 'Header: regex' pairs, separated by ';' (the simple editor has one field)
+            headers = {}
+            for line in mval.replace("\n", ";").split(";"):
+                line = line.strip()
+                if not line:
+                    continue
+                hname, sep, hrex = line.partition(":")
+                if not sep or not hname.strip() or not hrex.strip():
+                    raise ValueError(f"rule '{name}': headers use 'Header: regex', separated by ';'")
+                headers[hname.strip()] = hrex.strip()
+            if not headers:
+                raise ValueError(f"rule '{name}': headers use 'Header: regex'")
+            bot["headers_regex"] = headers
         elif mtype == "remote_addresses":
             bot["remote_addresses"] = [x.strip() for x in mval.split(",") if x.strip()]
         else:

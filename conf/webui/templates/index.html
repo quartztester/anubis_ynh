@@ -163,7 +163,7 @@ YunoHost portal, ACME and this page are never challenged.</p>
         <option value="{{ m.value }}">{{ m.label }}</option>
         {% endfor %}
       </select></label>
-    <label>Value <span class="note">(text to match, or IP/range list like <code>1.2.3.4, 10.0.0.0/8</code>)</span>
+    <label>Value <span class="note">(text to match, an IP/range list like <code>1.2.3.4, 10.0.0.0/8</code>, or header rules like <code>Referer: evil\.com</code> and separate several with <code>;</code>)</span>
       <input type="text" id="nr-value" placeholder="GPTBot"></label>
     <label>Extra difficulty for WEIGH <span class="note">(only used when action is WEIGH)</span>
       <input type="number" id="nr-weight" value="10"></label>
@@ -327,6 +327,22 @@ function addRule() {
   if (!mval) { alert('Fill in what the rule should match.'); return; }
   const bot = {name: name, action: action};
   if (mtype === 'remote_addresses') bot.remote_addresses = mval.split(',').map(s => s.trim()).filter(Boolean);
+  else if (mtype === 'headers_regex') {
+    // one field: 'Header: regex' pairs separated by ';'
+    const headers = {};
+    let bad = false;
+    mval.replace(/\n/g, ';').split(';').forEach(part => {
+      const line = part.trim();
+      if (!line) return;
+      const i = line.indexOf(':');
+      if (i < 1 || !line.slice(i + 1).trim()) { bad = true; return; }
+      headers[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    });
+    if (bad || !Object.keys(headers).length) {
+      alert('Header rules use Header: regex, e.g. Referer: evil\\.com  (separate several with ;)'); return;
+    }
+    bot.headers_regex = headers;
+  }
   else bot[mtype] = mval;
   if (action === 'WEIGH') bot.weight = {adjust: parseInt(wadj, 10) || 10};
   const div = document.createElement('div');
