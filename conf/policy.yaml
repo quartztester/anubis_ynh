@@ -32,6 +32,13 @@ bots:
   # x.ai has a scraper that is killing gitlab instances
   - import: (data)/crawlers/xai.yaml
 
+  # Non-document requests (images, CSS, JS, feeds, JSON, DAV, API clients) get
+  # no challenge: they cannot solve one. DENY rules above still apply to them.
+  - name: ynh-subresource-requests
+    headers_regex:
+      X-Anubis-Mode: '^subresource$'
+    action: ALLOW
+
   - import: (data)/common/keep-internet-working.yaml
 
   # Requires GeoIP configuration: https://anubis.techaro.lol/docs/admin/geoip

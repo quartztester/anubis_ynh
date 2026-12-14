@@ -23,6 +23,30 @@ local function clean(v)
     return (tostring(v):gsub("[\r\n]", " "))
 end
 
+-- A challenge only works for a page load. Subresources (images, CSS, JS,
+-- fonts, feeds, JSON) and non-GET methods come from clients that cannot
+-- solve it, and mailing image proxies fetch <img> URLs this way.
+local function is_subresource(method, accept, dest, ua)
+    if method ~= "GET" and method ~= "HEAD" then return true end
+    if dest ~= "" then return dest ~= "document" end
+    accept = (accept or ""):lower()
+    if accept:find("text/html", 1, true) or accept:find("application/xhtml", 1, true) then
+        return false
+    end
+    for part in accept:gmatch("[^,;]+") do
+        local t = part:match("^%s*(.-)%s*$")
+        if t ~= "" and t ~= "*/*" then return true end
+    end
+    -- bare */* from a browser-like agent is a page fetch, not a subresource
+    return not (ua or ""):find("Mozilla", 1, true)
+end
+
+local mode = "document"
+if is_subresource(ngx.req.get_method(), ngx.var.http_accept,
+                  (ngx.var.http_sec_fetch_dest or ""):lower(), ngx.var.http_user_agent) then
+    mode = "subresource"
+end
+
 local sock = ngx.socket.tcp()
 sock:settimeouts(300, 500, 1500)
 
@@ -36,6 +60,10 @@ end
 local sent, serr = sock:send(
     "GET /.within.website/x/cmd/anubis/api/check HTTP/1.1\r\n" ..
     "Host: " .. clean(host) .. "\r\n" ..
+    -- subrequest mode: lets policy path_regex rules match the real URL, not the check URL
+    "X-Original-URI: " .. clean(uri) .. "\r\n" ..
+    -- policy decides: document mode is scored/challenged, subresource skips scoring
+    "X-Anubis-Mode: " .. mode .. "\r\n" ..
     "X-Real-IP: " .. clean(ngx.var.anubis_client_ip) .. "\r\n" ..
     "X-Forwarded-Proto: " .. clean(ngx.var.scheme) .. "\r\n" ..
     "User-Agent: " .. clean(ngx.var.http_user_agent) .. "\r\n" ..
