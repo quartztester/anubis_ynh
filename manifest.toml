@@ -7,7 +7,7 @@ name = "Anubis"
 description.en = "Proof-of-work bot shield for your domains, with domain-selection GUI"
 description.fr = "Bouclier anti-robot à preuve de travail pour vos domaines, avec interface de sélection"
 
-version = "1.28.2~ynh3"
+version = "1.28.2~ynh4"
 
 maintainers = ["quartztester"]
 
@@ -93,4 +93,4 @@ ram.runtime = "100M"
     webui.default = 8924
 
     [resources.apt]
-    packages = "python3-flask, python3-waitress"
+    packages = "python3-flask, python3-waitress, fail2ban"

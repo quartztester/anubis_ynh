@@ -24,3 +24,10 @@ _anubis_perms() {
 run_apply() {
 	ANUBIS_APP="$app" "$APPLY_BIN" "$@" || ynh_die "anubis-ynh-apply failed"
 }
+
+# Jail on the "explicit deny" journal lines; challenges are not banned.
+_anubis_fail2ban() {
+	ynh_config_add --template="f2b_jail.conf" --destination="/etc/fail2ban/jail.d/$app.conf"
+	ynh_config_add --template="f2b_filter.conf" --destination="/etc/fail2ban/filter.d/$app.conf"
+	ynh_systemctl --service=fail2ban --action=reload
+}
