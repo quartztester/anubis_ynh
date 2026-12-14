@@ -42,8 +42,8 @@ vue YAML ajoute `expression`.
 Exemples, action **ALLOW** :
 
     path_regex: '^/wp-content/uploads/'
-    path_regex: '\.ics$'
-    path_regex: '\.git/info/refs$'                   # git via HTTP
+    path_regex: '[.]ics$'
+    path_regex: '[.]git/info/refs$'                   # git via HTTP
     expression: 'host == "cloud.example.com" && path.startsWith("/remote.php/dav/")'
 
 `X-Original-URI` rend aussi effectives les règles de chemin des paquets

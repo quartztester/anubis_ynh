@@ -41,8 +41,8 @@ in the GUI: the simple editor covers `path_regex`, `user_agent_regex`,
 Examples, action **ALLOW**:
 
     path_regex: '^/wp-content/uploads/'
-    path_regex: '\.ics$'
-    path_regex: '\.git/info/refs$'                   # git over HTTP
+    path_regex: '[.]ics$'
+    path_regex: '[.]git/info/refs$'                   # git over HTTP
     expression: 'host == "cloud.example.com" && path.startsWith("/remote.php/dav/")'
 
 `X-Original-URI` also makes the path rules of the shipped policy packs
